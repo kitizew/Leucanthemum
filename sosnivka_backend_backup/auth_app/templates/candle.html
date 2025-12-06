@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>SOSNIVKA › Candle Wall</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+    --green: #00ff66;
+    --pink: #ae0080;
+    --bg: #000000;
+}
+
+input, textarea {
+    resize: none;
+    box-sizing: border-box;
+    width: 100%;
+    border-radius: 6px;
+    margin: 6px 0;
+    border: 1px solid rgba(0,255,120,0.25);
+    background: #000;
+    color: var(--green);
+    font-family: monospace;
+    font-size: 13px;
+    padding: 10px;
+}
+
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--green);
+    font-family: monospace;
+    overflow-x: hidden;
+}
+
+/* ===== COSMIC TERMINAL BACKGROUND (NO EXTERNAL IMAGES) ===== */
+
+#blackHole {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -3;
+    background:
+        radial-gradient(circle at center,
+            rgba(0,255,102,0.25) 0%,
+            rgba(0,0,0,1) 55%,
+            rgba(0,0,0,1) 100%);
+    animation: holePulse 6s ease-in-out infinite;
+}
+
+#scanLines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.0) 0px,
+        rgba(0,0,0,0.0) 2px,
+        rgba(0,255,102,0.05) 3px,
+        rgba(0,0,0,0.0) 4px
+    );
+    mix-blend-mode: screen;
+    opacity: 0.25;
+    animation: scanMove 5s linear infinite;
+}
+
+#noiseDots {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+        radial-gradient(circle at 10% 20%, rgba(0,255,102,0.08) 0, transparent 40%),
+        radial-gradient(circle at 80% 60%, rgba(174,0,128,0.14) 0, transparent 55%),
+        radial-gradient(circle at 30% 90%, rgba(0,255,150,0.10) 0, transparent 40%);
+    filter: blur(2px);
+    opacity: 0.6;
+    animation: bgDrift 16s ease-in-out infinite alternate;
+}
+
+@keyframes holePulse {
+    0%   { transform: scale(1);   opacity: 0.75; }
+    50%  { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1);   opacity: 0.75; }
+}
+
+@keyframes scanMove {
+    0% { background-position-y: 0; }
+    100% { background-position-y: 200px; }
+}
+
+@keyframes bgDrift {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(10px,-20px); }
+}
+
+/* ===== HEADER & BIG ASCII CANDLE ===== */
+
+h1 {
+    text-align: center;
+    margin-top: 20px;
+    text-shadow: 0 0 12px var(--green), 0 0 24px #00ffaa55;
+}
+
+#asciiWrapper {
+    text-align: center;
+    margin-top: 8px;
+    color: var(--green);
+}
+
+#asciiCandle {
+    display: inline-block;
+    white-space: pre;
+    text-align: left;
+    filter: drop-shadow(0 0 5px rgba(0,255,102,0.8));
+    animation: asciiHeat 3.5s ease-in-out infinite;
+}
+
+@keyframes asciiHeat {
+    0% {
+        transform: translateY(0px) skewX(0deg);
+        opacity: 0.92;
+        filter: drop-shadow(0 0 4px rgba(0,255,102,0.9));
+    }
+    33% {
+        transform: translateY(-1px) skewX(0.4deg);
+        opacity: 1;
+        filter: drop-shadow(0 0 7px rgba(0,255,102,1));
+    }
+    66% {
+        transform: translateY(1px) skewX(-0.4deg);
+        opacity: 0.95;
+        filter: drop-shadow(0 0 5px rgba(0,255,180,0.9));
+    }
+    100% {
+        transform: translateY(0px) skewX(0deg);
+        opacity: 0.9;
+        filter: drop-shadow(0 0 4px rgba(0,255,102,0.85));
+    }
+}
+
+/* ===== FIRE PARTICLE "BITS" ===== */
+
+.particle {
+    position: fixed;
+    bottom: -5px;
+    width: 3px;
+    height: 3px;
+    background: var(--green);
+    border-radius: 1px;
+    opacity: 0.8;
+    filter: blur(0.5px);
+    pointer-events: none;
+    z-index: -1;
+    animation: rise linear forwards;
+}
+
+@keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0.7; }
+    100% { transform: translateY(-260px) scale(0.3); opacity: 0; }
+}
+
+/* ===== CANDLE GRID ===== */
+
+#candleGrid {
+    margin: 30px auto 80px auto;
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    padding: 0 20px;
+}
+
+/* RESPONSIVE BREAKPOINTS */
+@media (max-width: 1100px) {
+    #candleGrid { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 800px) {
+    #candleGrid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 520px) {
+    #candleGrid { grid-template-columns: 1fr; }
+}
+
+/* ===== CANDLE CARD ===== */
+
+.candle {
+    position: relative;
+    background: rgba(0,0,0,0.8);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: left;
+    cursor: pointer;
+    color: #eafff2;
+    overflow: hidden;
+    transition:
+        transform 0.25s ease-out,
+        box-shadow 0.25s ease-out,
+        border-color 0.25s ease-out,
+        background 0.25s ease-out;
+    border: 1px solid rgba(0,255,102,0.4);
+    box-shadow:
+        0 0 6px rgba(0,255,102,0.35),
+        0 0 20px rgba(0,0,0,0.6);
+}
+
+.candle::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background:
+        conic-gradient(from 0deg,
+            rgba(0,255,102,0.12),
+            rgba(174,0,128,0.0),
+            rgba(0,255,102,0.15),
+            rgba(0,0,0,0.0),
+            rgba(174,0,128,0.25),
+            rgba(0,0,0,0));
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+    z-index: -1;
+}
+
+.candle:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow:
+        0 0 10px rgba(0,255,102,0.45),
+        0 0 26px rgba(0,0,0,0.9);
+    border-color: rgba(0,255,200,0.7);
+    background: radial-gradient(circle at top, rgba(0,255,120,0.12), rgba(0,0,0,0.95));
+}
+
+.candle:hover::before {
+    opacity: 1;
+}
+
+.c-name {
+    font-weight: bold;
+    color: var(--green);
+    margin-bottom: 6px;
+}
+
+.c-reason {
+    font-size: 13px;
+    color: #e9fff3;
+    margin-bottom: 8px;
+}
+
+.c-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+/* ===== POWER BADGE ===== */
+
+.powerBadge {
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,255,102,0.7);
+    box-shadow: 0 0 8px rgba(0,255,102,0.6);
+    background: rgba(0,0,0,0.9);
+}
+
+/* ===== BACK BUTTON (мінімалка) ===== */
+
+#backBtn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    padding: 6px 14px;
+    background: #000;
+    border-radius: 6px;
+    color: var(--green);
+    border: 1px solid rgba(0,255,100,0.3);
+    cursor: pointer;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+#backBtn:hover {
+    background: #031f0d;
+    border-color: rgba(0,255,120,0.5);
+}
+
+/* ===== ADD BUTTON (BOTTOM BAR) — мінімалістична ===== */
+
+#addBtn {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    background: #000;
+    padding: 14px 0;
+    border: none;
+
+    color: var(--green);
+    font-size: 16px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+    box-shadow: 0 -3px 10px rgba(0,255,100,0.15);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+#addBtn span.icon {
+    filter: drop-shadow(0 0 4px rgba(0,255,102,0.9));
+}
+
+#addBtn:hover {
+    background: #031f0d;
+}
+
+/* ===== MODAL BACKDROP ===== */
+
+#popupBg, #viewBg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+/* ===== MODAL WINDOWS — мінімалістика як login ===== */
+
+.popup, #viewWindow {
+    background: #000;
+    padding: 20px;
+    width: 330px;
+    border-radius: 8px;
+    color: var(--green);
+    box-shadow: 0 0 12px rgba(0,255,100,0.15);
+    transform: none;
+    opacity: 0;
+    animation: modalIn 0.15s ease-out forwards;
+}
+
+@keyframes modalIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.modalTitle {
+    text-align: center;
+    color: var(--green);
+    margin-bottom: 12px;
+    font-size: 15px;
+    text-shadow: 0 0 4px rgba(0,255,100,0.3);
+}
+
+/* ===== FORM ELEMENTS (як login) ===== */
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 6px;
+    background: #000;
+    border: 1px solid rgba(0,255,120,0.25);
+    color: var(--green);
+    font-family: monospace;
+    font-size: 13px;
+}
+
+input:focus, textarea:focus {
+    outline: none;
+    border-color: rgba(0,255,140,0.55);
+}
+
+/* ===== BUTTONS — мінімальні ===== */
+
+.btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,255,140,0.3);
+    background: #000;
+    color: var(--green);
+    cursor: pointer;
+    font-size: 14px;
+    box-shadow: none;
+    transition: background 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.btn:hover {
+    background: #031f0d;
+    border-color: rgba(0,255,150,0.5);
+}
+
+.btn:active {
+    background: #052d17;
+}
+
+.btn-secondary {
+    margin-top: 8px;
+    background: #000;
+    border: 1px solid rgba(0,255,120,0.25);
+}
+
+.btn-secondary:hover {
+    background: #031f0d;
+}
+
+/* ===== VIEW POPUP CONTENT (ASCII + POWER) ===== */
+
+#popupAsciiWrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+#popupAscii {
+    display: inline-block;
+    white-space: pre;
+    text-align: center;
+    margin-left: -4px;
+    color: #ffddaa;
+    text-shadow: 0 0 4px rgba(255,180,80,0.8);
+    transition: text-shadow 0.25s ease-out, filter 0.25s ease-out;
+    animation: flameFlicker 2.3s infinite ease-in-out;
+}
+
+@keyframes flameFlicker {
+    0%   { opacity: 0.92; transform: translateX(-6px) translateY(0px); }
+    50%  { opacity: 1;    transform: translateX(-6px) translateY(-1px); }
+    100% { opacity: 0.94; transform: translateX(-6px) translateY(1px); }
+}
+
+#popupPower {
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 10px;
+    opacity: 0.85;
+}
+
+/* ===== TERMINAL SOUND GLOW HELPER CLASS ===== */
+
+.pulseGlow {
+    animation: pulseGlow 0.4s ease-out;
+}
+
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 rgba(0,255,102,0.0); }
+    50% { box-shadow: 0 0 15px rgba(0,255,102,0.9); }
+    100% { box-shadow: 0 0 3px rgba(0,255,102,0.5); }
+}
+</style>
+</head>
+<body>
+
+<div id="blackHole"></div>
+<div id="scanLines"></div>
+<div id="noiseDots"></div>
+
+<h1>🕯 SOSNIVKA › TERMINAL CANDLE WALL</h1>
+<button id="backBtn" onclick="history.back()">← Назад</button>
+
+<div id="asciiWrapper">
+<pre id="asciiCandle">
+                        .
+                       ...
+                     .......
+                  .....:::.....
+              ....:::::::::::::....
+            ....:::::::::::::::::....
+        ..::::::::::::  =  ::::::::::....
+        ..::::::::::   ===   ::::::::::....
+    ..::::::::::::    ======    ::::::::::....
+    ..::::::::::    ===========    ::::::::...
+  ..::::::::::   ================    ::::::::..
+  ..::::::::::  ======= . =========   ::::::::...
+..::::::::::  ========  |\  ========  :::::::::...
+..::::::::::  ========  |#\ ========  :::::::::...
+.::::::::::  ========  /%#|  =======   :::::::::..
+.::::::::::  =======  /#%#|  =======   :::::::::..
+.::::::::::  ======  |#%#/  ========  :::::::::..
+..:::::::::  ======   \%/  ========  :::::::::..
+ ..:::::::::   ======  %  =======  ::::::::::..
+  ..:::::::::    ===___%____===   ::::::::::..
+   ..::::::::::    |  .::.  |   ::::::::::...
+    .::::::::::    |  .::.  |   ::::::::::..
+     ..::::::::    |  .::.  |   ::::::::...
+      .::::::::    |  .::.  |   ::::::::..
+        ...::::    |  .::.  |   ::::....
+         ..::::    |  .::.  |   ::::...
+           ....    |  .::.  |   ....
+             ..    |  .::.  |   ..
+                  loam
+</pre>
+</div>
+
+<div id="candleGrid"></div>
+
+<button id="addBtn">
+    <span class="icon">+</span>
+    <span>Поставити свічку</span>
+</button>
+
+<!-- ADD POPUP -->
+<div id="popupBg">
+    <div class="popup">
+        <h3 class="modalTitle">Додати свічку</h3>
+        <input id="nameInput" placeholder="handle / nickname">
+        <textarea id="reasonInput" rows="4" placeholder="За що ставиш свічку? (reason log)"></textarea>
+        <button class="btn" onclick="submitCandle()">Commit</button>
+    </div>
+</div>
+
+<!-- VIEW POPUP: ASCII свічка + power + boost -->
+<div id="viewBg">
+    <div id="viewWindow">
+        <div id="popupAsciiWrapper">
+<pre id="popupAscii">
+        .-.
+       (   )
+        `-'
+       (___)
+       |###|
+       |###|
+       '---'
+</pre>
+        </div>
+        <div id="popupPower">power: 0</div>
+        <button class="btn" onclick="boostCurrentCandle()">🔥 Підсилити</button>
+        <button class="btn btn-secondary" onclick="closeView()">Закрити</button>
+    </div>
+</div>
+
+<script>
+/* TERMINAL CLICK SOUND (SHORT BLEEP, BASE64) */
+const clickSound = new Audio(
+    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA="
+);
+
+/* FIRE PARTICLES (BITS) */
+setInterval(() => {
+    const p = document.createElement("div");
+    p.classList.add("particle");
+    p.style.left = (Math.random() * window.innerWidth) + "px";
+    p.style.animationDuration = (1 + Math.random() * 2.5) + "s";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 3000);
+}, 220);
+
+/* POWER / VISUAL HELPERS */
+function computeVisualPower(rawPower) {
+    if (!rawPower || rawPower < 0) rawPower = 0;
+    return Math.log(rawPower + 1);  // diminishing returns
+}
+
+/* RENDER ONE CANDLE CARD (без кнопки, лише клік) */
+function renderCandle(c) {
+    const visualPower = computeVisualPower(c.power);
+    const glowIntensity = 4 + visualPower * 8;
+    const pinkGlow = visualPower * 0.4;
+
+    const card = document.createElement("div");
+    card.className = "candle";
+    card.style.boxShadow =
+        `0 0 ${glowIntensity}px rgba(0,255,102,0.6), 0 0 ${glowIntensity*1.2}px rgba(0,0,0,0.9)`;
+    card.style.borderColor = `rgba(0,255,180,${0.4 + visualPower * 0.2})`;
+
+    if (visualPower > 1.5) {
+        card.style.background =
+            "radial-gradient(circle at top, rgba(0,255,120,0.18), rgba(0,0,0,0.97))";
+        card.style.boxShadow =
+            `0 0 ${glowIntensity*1.4}px rgba(0,255,150,0.95),
+             0 0 ${glowIntensity*1.9}px rgba(174,0,128,${0.3 + pinkGlow})`;
+    }
+
+    card.onclick = () => openView(c);
+
+    const name = document.createElement("div");
+    name.className = "c-name";
+    name.textContent = c.name;
+
+    const reason = document.createElement("div");
+    reason.className = "c-reason";
+    reason.textContent = c.reason;
+
+    const footer = document.createElement("div");
+    footer.className = "c-footer";
+
+    const date = document.createElement("span");
+    date.textContent = c.date;
+
+    const powerBadge = document.createElement("span");
+    powerBadge.className = "powerBadge";
+    powerBadge.textContent = `power: ${c.power}`;
+
+    footer.appendChild(date);
+    footer.appendChild(powerBadge);
+
+    card.appendChild(name);
+    card.appendChild(reason);
+    card.appendChild(footer);
+
+    return card;
+}
+
+/* LOAD CANDLES FROM API */
+function loadCandles() {
+    fetch("/candles")
+        .then(r => r.json())
+        .then(data => {
+            const grid = document.getElementById("candleGrid");
+            grid.innerHTML = "";
+            data.candles.forEach(c => {
+                const card = renderCandle(c);
+                grid.appendChild(card);
+            });
+        });
+}
+
+/* POPUP STATE */
+let currentCandleId = null;
+let currentCandlePower = 0;
+
+function updatePopupVisual() {
+    const asciiEl = document.getElementById("popupAscii");
+    const powerEl = document.getElementById("popupPower");
+
+    const v = computeVisualPower(currentCandlePower); // log(power+1)
+
+    const glow = 3 + v * 14;
+    const orange = 0.30 + v * 0.40;
+    const yellow = 0.15 + v * 0.30;
+    const red    = 0.20 + v * 0.50;
+
+    asciiEl.style.textShadow =
+        `0 0 ${glow}px rgba(255,120,0,${orange}),
+         0 0 ${glow*1.3}px rgba(255,170,0,${yellow}),
+         0 0 ${glow*0.8}px rgba(255,60,0,${red}),
+         0 0 ${glow*1.6}px rgba(255,90,0,${orange})`;
+
+    asciiEl.style.filter = "none";
+    powerEl.textContent = `power: ${currentCandlePower}`;
+}
+
+/* VIEW POPUP: OPEN / CLOSE */
+function openView(c) {
+    clickSound.currentTime = 0;
+    clickSound.play().catch(() => {});
+
+    currentCandleId = c.id;
+    currentCandlePower = c.power || 0;
+    updatePopupVisual();
+
+    document.getElementById("viewBg").style.display = "flex";
+}
+
+function closeView() {
+    clickSound.currentTime = 0;
+    clickSound.play().catch(() => {});
+    document.getElementById("viewBg").style.display = "none";
+}
+
+/* BOOST CURRENT CANDLE (кнопка в popup) */
+function boostCurrentCandle() {
+    if (currentCandleId == null) return;
+
+    clickSound.currentTime = 0;
+    clickSound.play().catch(() => {});
+
+    const viewWindow = document.getElementById("viewWindow");
+    viewWindow.classList.add("pulseGlow");
+    setTimeout(() => viewWindow.classList.remove("pulseGlow"), 400);
+
+    fetch("/candles/boost", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: currentCandleId })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === "ok") {
+            currentCandlePower = data.power;
+            updatePopupVisual();
+            loadCandles();
+        }
+    });
+}
+
+/* ADD POPUP */
+function openAdd() {
+    clickSound.currentTime = 0;
+    clickSound.play().catch(() => {});
+    document.getElementById("popupBg").style.display = "flex";
+}
+
+function closeAdd() {
+    document.getElementById("popupBg").style.display = "none";
+}
+
+/* SUBMIT NEW CANDLE */
+function submitCandle() {
+    clickSound.currentTime = 0;
+    clickSound.play().catch(() => {});
+
+    const name = document.getElementById("nameInput").value.trim();
+    const reason = document.getElementById("reasonInput").value.trim();
+
+    if (!name || !reason) {
+        alert("Заповни всі поля");
+        return;
+    }
+
+    fetch("/candles/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, reason })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === "ok") {
+            document.getElementById("nameInput").value = "";
+            document.getElementById("reasonInput").value = "";
+            closeAdd();
+            loadCandles();
+        } else {
+            alert("Помилка сервера");
+        }
+    });
+}
+
+/* BOTTOM BUTTON HANDLER */
+document.getElementById("addBtn").onclick = openAdd;
+
+/* close modals on bg click */
+document.getElementById("popupBg").onclick = (e) => {
+    if (e.target.id === "popupBg") closeAdd();
+};
+document.getElementById("viewBg").onclick = (e) => {
+    if (e.target.id === "viewBg") closeView();
+};
+
+/* INITIAL LOAD */
+loadCandles();
+</script>
+
+</body>
+</html>

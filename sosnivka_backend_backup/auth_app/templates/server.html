@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>SOSNIVKA › Terminal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.cdnfonts.com/css/square-721-bt" rel="stylesheet">
+
+    <style>
+
+.ascii-box {
+    display: inline-block;
+    white-space: pre;
+    text-align: left;
+    margin: 0 auto;
+    line-height: 1;
+    letter-spacing: 4px;
+}
+
+body {
+    margin: 0;
+    background: #000;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Square 721 BT', monospace;
+}
+
+/* ================= LEFT PANEL ================= */
+
+#leftPanel {
+    width: 500px;
+    background: #030303;
+    padding: 55px 32px 20px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-sizing: border-box;
+    position: relative;
+    color: white;
+}
+
+/* MATRIX RAIN ================= */
+
+#matrixRain {
+    position: absolute;
+    top: 95px;
+    left: 0;
+    width: 100%;
+    height: 260px;
+    pointer-events: none;
+    opacity: 0.26;
+    z-index: 0;
+}
+
+.matrix-column {
+    position: absolute;
+    top: 0;
+    width: 18px;
+    font-size: 15px;
+    font-family: monospace;
+    color: #00ff66;
+    white-space: pre;
+    animation: rain 1.8s linear infinite;
+}
+
+@keyframes rain {
+    0%   { transform: translateY(-120%); opacity: 0.1; }
+    30%  { opacity: 1; }
+    100% { transform: translateY(140%); opacity: 0.05; }
+}
+
+/* LOGO BLOCK ================= */
+
+#logoBlock {
+    margin-top: 55px;
+    z-index: 2;
+}
+
+.brand-word {
+    font-size: 32px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 0 14px #fff, 0 0 24px #ffffffaa;
+    margin: 6px 0;
+}
+
+#asciiLogo {
+    font-family: monospace;
+    font-size: 12px;
+    color: #ffffff;
+    text-shadow: 0 0 14px #ffffff, 0 0 24px #ffffffaa;
+    white-space: pre;
+    margin: 10px 0;
+    user-select: none;
+    position: relative;
+    z-index: 2;
+}
+
+/* DESCRIPTION ================= */
+
+#description {
+    font-size: 20px;
+    color: #ffffff;
+    margin-top: 150px;
+    width: 100%;
+    text-align: center;
+    transform: translateX(-4px);
+    text-shadow: 0 0 10px #ffffff55;
+    z-index: 2;
+}
+
+/* BUTTON PANEL */
+
+#buttonRow {
+    position: absolute;
+    bottom: 30px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    z-index: 3;
+}
+
+.smallBtn {
+    padding: 14px 32px;
+    background: rgba(255,255,255,0.03);
+    border: none;
+    color: #ffffff;
+    font-family: 'Square 721 BT', monospace;
+    font-size: 17px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.25s ease;
+    text-transform: uppercase;
+    border-radius: 8px;
+    text-shadow: 0 0 4px #ffffff33;
+}
+
+.smallBtn:hover {
+    background: rgba(255,255,255,0.14);
+    transform: scale(1.12);
+    box-shadow: 0 0 18px #ffffff44;
+}
+
+/* DROPDOWN MENU */
+
+#moreMenuWrapper {
+    position: relative;
+}
+
+#moreMenu {
+    position: absolute;
+    bottom: 64px;
+    right: -25px;
+    width: 180px;
+    background: rgba(0, 0, 0, 0.88);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: 0.25s ease;
+}
+
+.moreItem {
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    color: #ffffff;
+    transition: 0.2s ease;
+    border-radius: 4px;
+}
+
+.moreItem:hover {
+    background: rgba(255,255,255,0.20);
+    transform: translateX(6px);
+}
+
+.glitch-letter {
+    display: inline-block;
+    min-width: 0.6em;
+}
+
+/* ================= RIGHT PANEL ================= */
+
+#rightPanel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* CANDLE TITLE ================= */
+
+#candleTitle {
+    font-size: 48px;
+    text-align: center;
+    color: #ffffff;
+    padding-top: 35px;
+    letter-spacing: 5px;
+    text-shadow: 0 0 18px #ffffff, 0 0 32px #ffffffcc;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#candleTitle:hover {
+    transform: scale(1.12);
+}
+
+/* TERMINAL ================= */
+
+#terminal {
+    flex: 1;
+    padding: 35px;
+    color: #00ff66;
+    font-family: "Fira Code", monospace;
+    overflow-y: auto;
+    font-size: 22px;
+    line-height: 1.45;
+}
+
+.prompt {
+    color: #00ff88;
+    font-size: 22px;
+}
+
+.input-line {
+    display: flex;
+    gap: 10px;
+}
+
+#cmdInput {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #00ff88;
+    font-family: "Fira Code", monospace;
+    font-size: 22px;
+    width: 100%;
+}
+
+.section {
+    margin-top: 35px;
+    padding: 22px;
+    font-size: 22px;
+    letter-spacing: 2px;
+    line-height: 1.25;
+}
+
+.fade {
+    animation: fadein 0.3s ease-out;
+}
+
+@keyframes fadein {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* SERVER STATUS PANEL */
+
+#serverStatus {
+    background: rgba(0,255,100,0.05);
+    border: none;
+    padding: 16px;
+    margin: 10px 20px 0 20px;
+    border-radius: 8px;
+    color: #00ff66;
+    font-family: "Fira Code", monospace;
+    animation: fadein 0.4s ease;
+    transition: 0.25s ease;
+}
+
+#serverStatus:hover {
+    border: 1px solid #ae0080;
+    box-shadow: 0 0 30px #ae0080cc, inset 0 0 14px #ae008066;
+    transform: translateY(-2px);
+}
+
+.status-title {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px #00ff66;
+    letter-spacing: 2px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0;
+    gap: 6px;
+}
+
+.copyBtn {
+    margin-left: 8px;
+    padding: 2px 10px;
+    background: transparent;
+    border: 1px solid #00ff66;
+    color: #00ff66;
+    cursor: pointer;
+    transition: 0.2s;
+    border-radius: 4px;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.copyBtn:hover {
+    background: #00ff66;
+    color: black;
+}
+
+.statusMoreBtn {
+    margin-top: 10px;
+    width: 100%;
+    background: rgba(0,255,100,0.12);
+    border: 1px solid #00ff66;
+    padding: 6px;
+    color: #00ff66;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: 0.2s;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.statusMoreBtn:hover {
+    background: #00ff66;
+    color: black;
+}
+
+#statusDropdown {
+    display: none;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #00ff66;
+    opacity: 0;
+    transition: 0.3s ease;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* TPS COLORS */
+
+#tps {
+    font-weight: bold;
+    transition: color 0.2s, text-shadow 0.2s, transform 0.2s;
+}
+
+.tps-good {
+    color: #00ff66;
+    text-shadow: 0 0 8px #00ff66;
+}
+
+.tps-mid {
+    color: #ffdd33;
+    text-shadow: 0 0 8px #ffdd33;
+}
+
+.tps-bad {
+    color: #ff4444;
+    text-shadow: 0 0 10px #ff4444;
+    animation: tpsPulse 0.5s infinite alternate;
+}
+
+@keyframes tpsPulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.12); }
+}
+
+</style>
+
+
+</head>
+<body>
+
+<!-- ================= LEFT PANEL ================= -->
+<div id="leftPanel">
+
+    <!-- MATRIX RAIN -->
+    <div id="matrixRain"></div>
+
+    <div id="logoBlock">
+        <div class="brand-word">THE</div>
+
+<pre id="asciiLogo">
+███████╗ ██████╗ ███████╗███╗   ██╗██╗██╗   ██╗██╗  ██╗ █████╗
+██╔════╝██╔═══██╗██╔════╝████╗  ██║██║██║   ██║██║ ██╔╝██╔══██╗
+███████╗██║   ██║███████╗██╔██╗ ██║██║██║   ██║█████╔╝ ███████║
+╚════██║██║   ██║╚════██║██║╚██╗██║██║╚██╗ ██╔╝██╔═██╗ ██╔══██║
+███████║╚██████╔╝███████║██║ ╚████║██║ ╚████╔╝ ██║  ██╗██║  ██║
+╚══════╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝╚═╝  ╚═══╝  ╚═╝  ╚═╝╚═╝  ╚═╝
+</pre>
+
+        <div class="brand-word">CITY</div>
+    </div>
+
+    <div id="description">Місто необмежених можливостей.</div>
+
+    <!-- BUTTONS -->
+    <div id="buttonRow">
+        <button class="smallBtn" onclick="window.location.href='account'">
+            Акаунт
+        </button>
+
+        <div id="moreMenuWrapper">
+            <button class="smallBtn" id="moreButton">Більше</button>
+
+            <div id="moreMenu">
+                <div class="moreItem" onclick="window.location.href='map.html'">🗺 Карта</div>
+                <div class="moreItem" onclick="window.location.href='support.html'">💬 Підтримка</div>
+                <div class="moreItem" onclick="window.location.href='apply.html'">📨 Заявка</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= RIGHT PANEL ================= -->
+<div id="rightPanel">
+
+    <div id="candleTitle" onclick="window.location.href='candle.html'">CANDLE</div>
+        <!-- ASCII ART ABOVE SERVER STATUS -->
+    <div id="serverAscii" class="section" style="
+        text-align:center;
+        margin-top:15px;
+        margin-bottom:8px;
+        color:#00ff66;
+        font-family: monospace;
+        font-size:10px;
+        line-height:1.05;
+        text-shadow:0 0 8px #00ff66, 0 0 14px #00ff66aa;
+        white-space:pre;
+        display:inline-block;
+
+        /* 🟢 ВИМКНУТИ РОЗТЯГУВАННЯ */
+        letter-spacing: 0;
+    ">
+    ⣠⣤⣀⣀⣀⣀⣀⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⣀⣤⣄
+    ⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟
+    ⠀⠈⠻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠟⠁⠀
+    ⠀⠀⠀⠀⢸⣿⡇⠀⠀⠀⢸⣿⣿⣿⣿⡇⠀⠀⠀⢸⣿⡇⠀⠀⠀⠀
+    ⠀⠀⠀⠀⣸⣿⣇⠀⠀⠀⢸⣿⣿⣿⣿⡇⠀⠀⠀⣸⣿⣇⠀⠀⠀⠀
+    ⠀⠀⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⠀⠀
+    ⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀
+    ⠀⠀⠀⠉⢹⣿⣿⣿⡏⠉⠉⠉⠉⠉⠉⠉⠉⢹⣿⣿⣿⡏⠉⠀⠀⠀
+    ⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀
+    ⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀
+    ⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀
+    ⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⣿⡇⠀⠀⠀⠀
+    ⠀⠀⠀⠀⠘⠛⠛⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠈⠛⠛⠛⠃⠀⠀⠀⠀
+    </div>
+
+    <!-- SERVER STATUS PANEL -->
+    <div id="serverStatus">
+        <div class="status-title">SERVER STATUS</div>
+
+        <div class="status-item">
+            <span>IP:</span>
+            <b id="serverIP">sosnivka.pp.ua</b>
+            <button id="copyIP" class="copyBtn">COPY</button>
+        </div>
+
+        <div class="status-item"><span>TPS:</span> <b id="tps">--</b></div>
+        <div class="status-item"><span>Ping:</span> <b id="ping">--</b> ms</div>
+        <div class="status-item"><span>Online:</span> <b id="online">--</b> / 100</div>
+        <div class="status-item"><span>CPU:</span> <b id="cpu">--</b>%</div>
+        <div class="status-item"><span>RAM:</span> <b id="ram">--</b>%</div>
+
+        <button id="moreStatus" class="statusMoreBtn">БІЛЬШЕ</button>
+
+        <div id="statusDropdown">
+            <div>Версія ядра: <b id="version">--</b></div>
+            <div>Uptime: <b id="uptimeSrv">--</b></div>
+            <div>Останній рестарт: <b id="lastRestart">--</b></div>
+        </div>
+    </div>
+
+    <div id="terminal"></div>
+
+</div>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+
+///////////////////////////////////////////////////////
+//                GLITCH HOVER EFFECT
+///////////////////////////////////////////////////////
+
+const glitchChars = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789#$%&*@";
+
+function enableGlitchOnHover(element) {
+    if (!element) return;
+
+    const originalText = element.textContent;
+    element.innerHTML = "";
+
+    const spans = [];
+    for (let ch of originalText) {
+        const span = document.createElement("span");
+        span.classList.add("glitch-letter");
+        span.textContent = ch;
+        element.appendChild(span);
+        spans.push(span);
+    }
+
+    let intervalId = null;
+
+    element.addEventListener("mouseenter", () => {
+        if (intervalId) return;
+
+        intervalId = setInterval(() => {
+            spans.forEach((span, idx) => {
+                if (originalText[idx].trim() === "") return;
+                span.textContent = glitchChars[Math.floor(Math.random() * glitchChars.length)];
+            });
+        }, 60);
+    });
+
+    element.addEventListener("mouseleave", () => {
+        clearInterval(intervalId);
+        intervalId = null;
+        spans.forEach((span, idx) => span.textContent = originalText[idx]);
+    });
+}
+
+enableGlitchOnHover(document.getElementById("description"));
+
+///////////////////////////////////////////////////////
+//                 SESSION CHECK
+///////////////////////////////////////////////////////
+
+function safeGetSession() {
+    try { return localStorage.getItem("session_id"); }
+    catch { return null; }
+}
+
+function checkSession() {
+    const sessionId = safeGetSession();
+    if (!sessionId) return;
+
+    fetch(`/api/check_session?session_id=${sessionId}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === "ok" || data.status === "wait") return;
+
+            if (data.status === "fail") {
+                localStorage.removeItem("session_id");
+                window.location.href = "/account";
+            }
+        })
+        .catch(() => console.warn("Session check failed"));
+}
+
+window.addEventListener("load", () => setTimeout(checkSession, 1500));
+setInterval(checkSession, 5000);
+
+///////////////////////////////////////////////////////
+//                 TERMINAL SYSTEM
+///////////////////////////////////////////////////////
+
+const keySound = new Audio("https://cdn.jsdelivr.net/gh/SpiralWave-dev/mc-sounds/click.mp3");
+const enterSound = new Audio("https://cdn.jsdelivr.net/gh/SpiralWave-dev/mc-sounds/enter.mp3");
+keySound.volume = 0.32;
+enterSound.volume = 0.42;
+
+let term = document.getElementById("terminal");
+let USER_NICK = "awaiting connections";
+
+function print(text="") {
+    const div = document.createElement("div");
+    div.classList.add("fade");
+    div.textContent = text;
+    term.appendChild(div);
+    term.scrollTop = term.scrollHeight;
+}
+
+function printSection(html) {
+    const div = document.createElement("div");
+    div.classList.add("section", "fade");
+    div.innerHTML = html;
+    term.appendChild(div);
+    term.scrollTop = term.scrollHeight;
+}
+
+function printPrompt() {
+    const container = document.createElement("div");
+    container.classList.add("input-line");
+
+    container.innerHTML = `
+        <span class="prompt">sosnivka@server:~$</span>
+        <input type="text" id="cmdInput">
+    `;
+
+    term.appendChild(container);
+    const input = container.querySelector("#cmdInput");
+    input.focus();
+
+    input.addEventListener("keydown", (e) => {
+        if (!input.disabled) keySound.play();
+
+        if (e.key === "Enter") {
+            enterSound.play();
+            const cmd = input.value.trim();
+            input.disabled = true;
+            input.style.opacity = "0.7";
+            handleCommand(cmd);
+            printPrompt();
+        }
+    });
+
+    term.scrollTop = term.scrollHeight;
+}
+
+function handleCommand(cmd) {
+    print("> " + cmd);
+
+    switch (cmd.toLowerCase()) {
+        case "/help":
+            printSection(`
+<b>Команди:</b><br>
+/about<br>
+/rules<br>
+/features<br>
+/ip<br>
+/store<br>
+/join<br>
+/help`);
+            break;
+
+        case "/about":
+            printSection(`<b>SOSNIVKA SERVER</b><br>PvP / Economy / Community`);
+            break;
+
+        case "/rules":
+            printSection(`<b>Правила:</b><br>Без читів / токсичності / дюпів`);
+            break;
+
+        case "/features":
+            printSection(`<b>Фічі:</b><br>✔ Клани ✔ PvP ✔ Економіка ✔ Івенти`);
+            break;
+
+        case "/ip":
+            printSection(`<b>IP:</b> sosnivka.pp.ua`);
+            break;
+
+        case "/store":
+            printSection(`<b>Донат:</b> VIP / Fly / Kits`);
+            break;
+
+        case "/join":
+            printSection(`<b>Як зайти:</b> Додай сервер sosnivka.pp.ua`);
+            break;
+
+        default:
+            print("Команда не знайдена. Напиши /help");
+    }
+}
+
+///////////////////////////////////////////////////////
+//                RENDER HEADER WITH NICK
+///////////////////////////////////////////////////////
+
+function renderTerminalHeader() {
+    printSection(`
+<b style="color:#ff5599;">Host:</b> SOSNIVKA SERVER OS<br>
+<b style="color:#44ccff;">Edition:</b> Cyber-Terminal 1.4.2<br>
+<b style="color:#ffdd33;">Players:</b> ${USER_NICK}<br>
+<b style="color:#33ff77;">Theme:</b> neon-matrix<br>
+<b style="color:#00ffaa;">Uptime:</b> less than a second<br>
+<b style="color:#ff44aa;">Author:</b> The Sosnivka City<br>
+<b style="color:#aa99ff;">Instructions:</b> type <span style="color:#55ff55;">/help</span> to begin
+`);
+}
+
+///////////////////////////////////////////////////////
+//         GET NICKNAME + PUT INTO TERMINAL
+///////////////////////////////////////////////////////
+
+function loadUserProfile() {
+    const sessionId = localStorage.getItem("session_id");
+    if (!sessionId) return;
+
+    fetch(`/api/profile?session_id=${sessionId}`)
+        .then(r => r.json())
+        .then(data => {
+
+            if (data.status !== "ok") {
+                console.warn("Profile load failed");
+                return;
+            }
+
+            const nick = data.nickname;
+            const phone = data.phone;
+
+            // 🔥 Замінити Players: awaiting connections → Players: NICK
+            document.querySelectorAll(".section")[0].innerHTML = `
+<br>
+
+<b style="color:#ff5599;">Host:</b> SOSNIVKA SERVER OS<br>
+<b style="color:#44ccff;">Edition:</b> Cyber-Terminal 1.4.2<br>
+<b style="color:#ffdd33;">Players:</b> ${nick}<br>
+<b style="color:#33ff77;">Theme:</b> neon-matrix<br>
+<b style="color:#00ffaa;">Uptime:</b> less than a second<br>
+<b style="color:#ff44aa;">Author:</b> The Sosnivka City<br>
+<b style="color:#aa99ff;">Instructions:</b> type <span style="color:#55ff55;">/help</span> to begin
+`;
+
+            // 🔥 Додати інфо зверху
+            const infoBox = document.createElement("div");
+            infoBox.style.color = "#00ff88";
+            infoBox.style.fontFamily = "Fira Code, monospace";
+            infoBox.style.fontSize = "14px";
+            infoBox.style.margin = "8px 25px";
+            infoBox.style.opacity = "0.85";
+            infoBox.style.textShadow = "0 0 6px #00ff66cc";
+
+            infoBox.innerHTML = `
+                <b>Logged in as:</b> ${nick}<br>
+                <b>Phone:</b> ${phone}<br>
+                <b>Session:</b> Active 🔥
+            `;
+
+            document.getElementById("rightPanel").prepend(infoBox);
+        })
+        .catch(err => console.error("Profile load error:", err));
+}
+
+///////////////////////////////////////////////////////
+//            MATRIX RAIN
+///////////////////////////////////////////////////////
+
+const rainContainer = document.getElementById("matrixRain");
+const rainSymbols = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789";
+
+function createRainColumn() {
+    const col = document.createElement("div");
+    col.classList.add("matrix-column");
+    col.style.left = Math.floor(Math.random() * 300) + "px";
+
+    let text = "";
+    const len = Math.floor(Math.random() * 20) + 4;
+    for (let i = 0; i < len; i++)
+        text += rainSymbols[Math.floor(Math.random() * rainSymbols.length)] + "\n";
+
+    col.innerText = text;
+    rainContainer.appendChild(col);
+
+    setTimeout(() => col.remove(), 1800);
+}
+
+setInterval(createRainColumn, 140);
+
+///////////////////////////////////////////////////////
+//                 INIT TERMINAL
+///////////////////////////////////////////////////////
+
+renderTerminalHeader();
+printPrompt();
+loadUserProfile();
+
+</script>
+
+
+
+
+</body>
+</html>

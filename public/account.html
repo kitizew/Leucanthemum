@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Бемчик</title>
+
+<style>
+
+  /* Контейнер QR-коду */
+#qrBox {
+  display: none;
+  text-align: center;
+  margin-top: -5px;        /* було 10px — ще сильніше підняв */
+  margin-bottom: 8px;
+  animation: fadeIn 0.4s ease;
+}
+
+/* Текст над QR */
+#qrBox p {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+/* Сам QR */
+#qrImage {
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+  border-radius: 0;       /* прибрав повністю заокруглення */
+}
+
+/* Анімація плавної появи */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ================= BASE ================= */
+body {
+  margin: 0;
+  padding: 0;
+  background: #000;
+  color: white;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+/* ===== ASCII RAIN CANVAS ===== */
+#rain {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: black;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: -1;
+}
+
+/* ====== APPEAR ANIMATION ====== */
+.fade-in {
+  opacity: 0;
+  transform: translateY(25px);
+  animation: fadeIn 1.2s ease forwards;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(25px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= TEXT ================= */
+.container {
+  text-align: center;
+  padding-top: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+h1, h4 {
+  margin: 0;
+  padding: 6px;
+}
+
+/* ================= CAROUSEL ================= */
+.carousel {
+  position: relative;
+  height: 80vh;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.carousel-item {
+  --active: 0;
+  --width: 320px;
+  --height: 360px;
+
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: var(--width);
+  height: var(--height);
+
+  margin-left: calc(var(--width)/-2);
+  margin-top: calc(var(--height)/-2);
+
+  border-radius: 16px;
+  background: #000;
+  transform-origin: bottom left;
+
+  transform: translate(calc(var(--active)*75%), 0%) rotate(calc(var(--active)*28deg));
+  transition: 0.7s ease;
+
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+/* ---- HOVER GLOW ---- */
+.carousel-item.hover-register:hover { box-shadow: 0 0 24px #ae0080; }
+.carousel-item.hover-login:hover { box-shadow: 0 0 24px #00cc00; }
+
+/* ================= CARD CONTENT ================= */
+.carousel-box {
+  width: 100%;
+  height: 100%;
+  padding: 22px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+}
+
+.form-block {
+  width: 100%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-block p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+input, button {
+  width: 85%;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  text-align: center;
+}
+
+/* ================= BUTTON ANIMATION ================= */
+button {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.92);
+  box-shadow: 0 0 20px rgba(255,255,255,0.4);
+}
+
+button::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%;
+  transform: scale(0);
+  opacity: 0.7;
+  pointer-events: none;
+  transition: transform 0.45s, opacity 0.45s;
+}
+
+button:active::after {
+  transform: scale(8);
+  opacity: 0;
+  left: var(--x);
+  top: var(--y);
+}
+
+/* ================= BUTTON COLORS ================= */
+.btn-register { background: #ae0080; color: white; font-weight: bold; }
+.btn-login { background: #00cc00; color: black; font-weight: bold; }
+
+.btn-register:hover { background: #d10097; }
+.btn-login:hover { background: #00e600; }
+
+/* ================= SWITCH ================= */
+.toggle-container {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.switch {
+  position: relative;
+  width: 60px;
+  height: 34px;
+  display: inline-block;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  background: #555;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: .4s;
+}
+
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background: white;
+  border-radius: 30%;
+  transition: .4s;
+}
+
+input:checked + .slider:before { transform: translateX(26px); }
+
+input.register-mode + .slider { background: #ae0080; }
+input.login-mode + .slider { background: #00cc00; }
+
+.switch-label {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.switch-label.register { color: #ae0080; }
+.switch-label.login { color: #00cc00; }
+</style>
+</head>
+
+<body>
+
+<!-- ASCII RAIN -->
+<canvas id="rain"></canvas>
+<div id="overlay"></div>
+
+<!-- FADE IN STARTS HERE -->
+<div class="container fade-in">
+  <h1>Вітаю в Соснівці!</h1>
+  <h3>Заповніть поля для продовження</h3>
+
+  <div class="carousel fade-in">
+
+    <div class="carousel-item">
+      <div class="carousel-box">
+
+        <div class="form-block" id="reg1">
+          <p>Реєстрація за номером</p>
+          <input placeholder="Номер телефону +38" id="phoneInput">
+          <button class="btn-register" id="phoneRegBtn">Підтвердити</button>
+        </div>
+
+        <div class="form-block" id="log1">
+          <p>Вхід за номером</p>
+          <input placeholder="Номер телефону +38">
+          <button class="btn-login">Ввійти</button>
+        </div>
+
+        <div class="toggle-container">
+          <label class="switch">
+            <input type="checkbox" id="toggle1" class="register-mode" checked>
+            <span class="slider"></span>
+          </label>
+          <div class="switch-label" id="label1">Режим: Реєстрація</div>
+        </div>
+
+        <!-- QR -->
+        <div id="qrBox">
+            <p>Скануй QR-код у Telegram:</p>
+            <img id="qrImage">
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+      </div>
+    </div>
+
+    <!-- КАРТКА 2 -->
+    <div class="carousel-item">
+      <div class="carousel-box">
+
+        <div class="form-block" id="reg2">
+          <p>Реєстрація за поштою</p>
+          <input placeholder="Пошта">
+          <input placeholder="Кодове ім’я">
+          <input placeholder="Пароль">
+          <button class="btn-register">Підтвердити</button>
+        </div>
+
+        <div class="form-block" id="log2">
+          <p>Вхід за поштою або псевдонімом</p>
+          <input placeholder="Пошта">
+          <input placeholder="Кодове ім’я">
+          <input placeholder="Пароль">
+          <button class="btn-login">Ввійти</button>
+        </div>
+
+        <div class="toggle-container">
+          <label class="switch">
+            <input type="checkbox" id="toggle2" class="register-mode" checked>
+            <span class="slider"></span>
+          </label>
+          <div class="switch-label" id="label2">Режим: Реєстрація</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+/* ============= RIPPLE EFFECT ============= */
+document.querySelectorAll("button").forEach(btn => {
+  btn.addEventListener("click", function (e) {
+    const rect = this.getBoundingClientRect();
+    this.style.setProperty("--x", (e.clientX - rect.left) + "px");
+    this.style.setProperty("--y", (e.clientY - rect.top) + "px");
+  });
+});
+
+/* ============= КАРУСЕЛЬ ============= */
+const items = [...document.querySelectorAll(".carousel-item")];
+let activeIndex = 0;
+
+function updateCarousel() {
+  items.forEach((item, i) => {
+    const offset = i - activeIndex;
+    item.style.setProperty("--active", offset);
+    item.style.zIndex = String(items.length - Math.abs(offset));
+  });
+}
+
+updateCarousel();
+
+items.forEach((item, index) => {
+  item.addEventListener("click", () => {
+    activeIndex = index;
+    updateCarousel();
+  });
+});
+
+/* ============= FORM + HOVER ============= */
+const reg1 = document.getElementById("reg1");
+const log1 = document.getElementById("log1");
+const reg2 = document.getElementById("reg2");
+const log2 = document.getElementById("log2");
+
+const toggle1 = document.getElementById("toggle1");
+const toggle2 = document.getElementById("toggle2");
+
+const label1 = document.getElementById("label1");
+const label2 = document.getElementById("label2");
+
+function applyHoverClasses() {
+  items.forEach(item => item.classList.remove("hover-register", "hover-login"));
+  items[0].classList.add(toggle1.checked ? "hover-register" : "hover-login");
+  items[1].classList.add(toggle2.checked ? "hover-register" : "hover-login");
+}
+
+function toggleForms(toggler, regBlock, logBlock, label) {
+  if (toggler.checked) {
+    regBlock.style.display = "flex";
+    logBlock.style.display = "none";
+    label.textContent = "Режим: Реєстрація";
+    label.className = "switch-label register";
+  } else {
+    regBlock.style.display = "none";
+    logBlock.style.display = "flex";
+    label.textContent = "Режим: Вхід";
+    label.className = "switch-label login";
+  }
+  applyHoverClasses();
+}
+
+toggleForms(toggle1, reg1, log1, label1);
+toggleForms(toggle2, reg2, log2, label2);
+
+toggle1.addEventListener("change", () => toggleForms(toggle1, reg1, log1, label1));
+toggle2.addEventListener("change", () => toggleForms(toggle2, reg2, log2, label2));
+
+/* ============= ASCII RAIN ============= */
+const canvas = document.getElementById("rain");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$@%&*";
+const fontSize = 14;
+let columns = Math.floor(canvas.width / fontSize);
+let drops = Array(columns).fill(1);
+
+function drawRain() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#0f0";
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(drawRain, 45);
+
+
+/* ============================================================
+    🔥 1) ТУТ МИ ЗБЕРІГАЄМО session_id В window.sessionId
+============================================================ */
+async function registerByPhone() {
+  const phone = document.getElementById("phoneInput").value.trim();
+
+  if (!phone) {
+    alert("Введи номер телефону");
+    return;
+  }
+
+  try {
+    const response = await fetch("http://127.0.0.1:8000/api/register/phone", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({phone})
+    });
+
+    const data = await response.json();
+    console.log("REGISTER RESPONSE:", data);
+
+    if (data.qr) {
+      const qrUrl =
+        "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" +
+        encodeURIComponent(data.qr);
+
+      document.getElementById("qrImage").src = qrUrl;
+      document.getElementById("qrBox").style.display = "block";
+
+      // 🔥 ЗБЕРЕГЛИ session_id
+      window.sessionId = data.session_id;
+      console.log("SESSION ID:", window.sessionId);
+    }
+
+  } catch (err) {
+    alert("Помилка підключення до серверу");
+  }
+}
+
+document.getElementById("phoneRegBtn")
+        .addEventListener("click", registerByPhone);
+
+
+/* ============================================================
+   🔥 2) ТАЙМЕР ПЕРЕВІРКИ, ЧИ ЗАВЕРШИВ КОРИСТУВАЧ РЕЄСТРАЦІЮ
+============================================================ */
+setInterval(() => {
+  if (!window.sessionId) return; // Чекаємо, поки session_id реально зʼявиться
+
+  fetch(`/api/check_session?session_id=${window.sessionId}`)
+    .then(r => r.json())
+    .then(data => {
+      console.log("CHECK SESSION:", data);
+      if (data.status === "ok") {
+        window.location.href = "/server.html";
+      }
+    });
+
+}, 1500);
+</script>
+
+
+</body>
+</html>
